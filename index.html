@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MARKOVED NAMING — 字符概率可视化</title>
+    <meta
+      name="description"
+      content="二阶字符马尔可夫链生成器：指定前缀，逐步查看每个字符与 <END> 的出现概率。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="masthead">
+        <span class="masthead__mark" aria-hidden="true"></span>
+        <div class="masthead__title">
+          <h1>MARKOVED NAMING</h1>
+          <p>二阶字符马尔可夫链 · 逐字概率可视化</p>
+        </div>
+        <dl class="masthead__meta">
+          <div>
+            <dt>ORDER</dt>
+            <dd>02</dd>
+          </div>
+          <div>
+            <dt>WORDS</dt>
+            <dd id="stat-words">—</dd>
+          </div>
+          <div>
+            <dt>STATES</dt>
+            <dd id="stat-states">—</dd>
+          </div>
+          <div>
+            <dt>ALPHABET</dt>
+            <dd id="stat-alphabet">—</dd>
+          </div>
+        </dl>
+      </header>
+
+      <main class="grid">
+        <section class="panel panel--input" aria-labelledby="title-input">
+          <h2 id="title-input"><span class="num">01</span> INPUT</h2>
+
+          <div class="field">
+            <label for="prefix">PREFIX / 前缀</label>
+            <input
+              id="prefix"
+              type="text"
+              maxlength="12"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="留空 = 词首"
+            />
+            <p class="hint">仅 a–z；取最后两个字符作为状态</p>
+          </div>
+
+          <div class="field">
+            <label for="seed">SEED / 随机种子</label>
+            <input id="seed" type="number" step="1" value="20261129" />
+            <p class="hint">相同种子与前缀得到相同结果</p>
+          </div>
+
+          <label class="check check--tight">
+            <input id="refresh-seed" type="checkbox" checked />
+            <span>每次生成刷新种子</span>
+          </label>
+          <p class="hint">取消勾选 → 使用日期种子或当前输入值</p>
+
+          <div class="field">
+            <label for="maxlen">
+              MAX LENGTH / 最大长度 <output id="maxlen-out">40</output>
+            </label>
+            <input id="maxlen" type="range" min="8" max="60" step="1" value="40" />
+          </div>
+
+          <div class="field">
+            <label for="speed">
+              INTERVAL / 步进间隔 <output id="speed-out">140 ms</output>
+            </label>
+            <input id="speed" type="range" min="40" max="500" step="20" value="140" />
+          </div>
+
+          <div class="field">
+            <label for="temperature">
+              TEMPERATURE / 温度 <output id="temperature-out">1.00</output>
+            </label>
+            <input id="temperature" type="range" min="0.2" max="2" step="0.05" value="1" />
+            <p class="hint">1.00 = 原始分布；更小更集中，更大更多样</p>
+          </div>
+
+          <label class="check">
+            <input id="unique" type="checkbox" />
+            <span>排除词典中已存在的单词</span>
+          </label>
+
+          <div class="actions">
+            <button id="generate" class="btn btn--primary" type="button">GENERATE ↗</button>
+            <button id="step" class="btn" type="button">STEP →</button>
+            <button id="reset" class="btn" type="button">RESET</button>
+          </div>
+
+          <p id="status" class="status" role="status">LOADING MODEL…</p>
+        </section>
+
+        <section class="panel panel--output" aria-labelledby="title-output">
+          <h2 id="title-output"><span class="num">02</span> OUTPUT / 生成序列</h2>
+
+          <div class="sequence-wrap">
+            <div id="sequence" class="sequence" aria-live="polite"></div>
+          </div>
+
+          <dl class="readout">
+            <div><dt>STEP</dt><dd id="read-step">—</dd></div>
+            <div><dt>STATE</dt><dd id="read-state">—</dd></div>
+            <div><dt>P(CHOSEN)</dt><dd id="read-prob">—</dd></div>
+            <div><dt>SAMPLES</dt><dd id="read-samples">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel panel--timeline" aria-labelledby="title-timeline">
+          <h2 id="title-timeline"><span class="num">04</span> TIMELINE / 每一步的选择</h2>
+          <div id="timeline" class="timeline"></div>
+        </section>
+
+        <section class="panel panel--matrix" aria-labelledby="title-matrix">
+          <h2 id="title-matrix"><span class="num">05</span> PROBABILITY MATRIX / 全步概率</h2>
+          <p class="hint">深色 = 高概率；红色列 = &lt;END&gt;；描边格 = 实际选择。</p>
+          <div class="matrix-scroll">
+            <div id="matrix-host"></div>
+          </div>
+        </section>
+
+        <section class="panel panel--distribution" aria-labelledby="title-distribution">
+          <div class="dist-head">
+            <h2 id="title-distribution"><span class="num">03</span> DISTRIBUTION / 下一字符概率</h2>
+            <button id="sort" class="link-btn" type="button">SORT: PROBABILITY ↓</button>
+          </div>
+          <p class="hint">
+            每一行是同一状态下所有可能的目标符号，包含 &lt;END&gt;。概率按当前温度计算，悬停可看原始概率与计数；点击柱状条可强制选择该字符并从该步继续。
+          </p>
+          <div id="distribution" class="dist"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
