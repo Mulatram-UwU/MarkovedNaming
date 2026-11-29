@@ -43,19 +43,19 @@ body {
 
 .masthead {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: end;
   border-bottom: 2px solid var(--rule);
   padding-bottom: 9px;
 }
 
-.masthead__mark {
-  width: 16px;
-  height: 16px;
-  background: var(--red);
+.masthead__logo {
+  display: block;
+  width: 24px;
+  height: 24px;
   align-self: start;
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 .masthead__title h1 {
@@ -708,7 +708,7 @@ body {
 
 @media (max-width: 620px) {
   .masthead {
-    grid-template-columns: 14px minmax(0, 1fr);
+    grid-template-columns: 24px minmax(0, 1fr);
   }
 
   .masthead__meta {
